@@ -2,7 +2,7 @@
 
 1. 从 [Actions](https://github.com/F1F88/sm-ext-log4sp/actions) 中下载已编译成功的软件包（注意选择合适的版本）
 
-2. 将压缩包中的 `"addons/sourcemod/extensions/log4sp.ext.XXX"` 上传到 `"game/addons/sourcemod/extensions"` 文件夹内
+2. 将压缩包中的 `"addons/sourcemod/extensions/log4sp.ext.so"` 上传到 `"game/addons/sourcemod/extensions"` 文件夹内
 
 3. 在 sp 文件里使用 `#include <log4sp>` 引入头文件，即可使用 log4sp.ext 提供的 API（natives 函数）
 
