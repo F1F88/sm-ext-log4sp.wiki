@@ -1,4 +1,4 @@
-### Linux
+## Linux
 
 ```shell
 mkdir -p alliedmodders & cd alliedmodders
@@ -23,6 +23,6 @@ python3 ../configure.py --enable-optimize --sm-path $SOURCEMOD_HOME
 ambuild
 ```
 
-### Windows
+## Windows
 
 Todo
