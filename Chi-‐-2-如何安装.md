@@ -1,4 +1,4 @@
-## 下载已编译的安装包
+## 下载发行版
 
 1. 从 [Actions](https://github.com/F1F88/sm-ext-log4sp/actions) 中下载已编译成功的软件包（注意选择合适的版本）
 
