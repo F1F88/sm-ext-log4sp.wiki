@@ -1,5 +1,4 @@
-
-### 下载发行版
+## 下载已编译的安装包
 
 1. 从 [Actions](https://github.com/F1F88/sm-ext-log4sp/actions) 中下载已编译成功的软件包（注意选择合适的版本）
 
@@ -7,7 +6,7 @@
 
 3. 在 sp 文件里使用 `#include <log4sp>` 引入头文件，即可使用 log4sp.ext 提供的 API（natives 函数）
 
-### 自己编译
+## 自己编译
 
 1. 参照 [1 如何编译](https://github.com/F1F88/sm-ext-log4sp/wiki/1.-%E5%A6%82%E4%BD%95%E7%BC%96%E8%AF%91) 编译此项目
 
