@@ -2,7 +2,7 @@
 
 **错误信息：**`"error: externally-managed-environment"`
 
-参考：https://blog.csdn.net/2202_75762088/article/details/134625775
+参考：CSDN Blog [<解决运行pip install时提示错误：error: externally-managed-environment>](https://blog.csdn.net/2202_75762088/article/details/134625775)
 
 ```shell
 # Ubantu 默认没有安装 pip
@@ -17,7 +17,7 @@ pip install ./ambuild
 
 **错误信息：**`"Unable to find a suitable CXX compiler"`
 
-参考: https://blog.csdn.net/weixin_38939826/article/details/105174347
+参考: CSDN Blog [<安装Cmake时如何解决 Cannot find appropriate C++ compiler on this system>](https://blog.csdn.net/weixin_38939826/article/details/105174347)
 
 ```shell
 sudo yum install gcc-c++ libstdc++-devel
@@ -25,7 +25,7 @@ sudo yum install gcc-c++ libstdc++-devel
 
 **错误信息：**`"gnu/stubs-32.h: No such file or directory"`
 
-参考：https://blog.csdn.net/wang_xijue/article/details/47128423
+参考：CSDN Blog [<编译GCC-4.8出现的错误 —— Linux gnu/stubs-32.h: No such file or directory>](https://blog.csdn.net/wang_xijue/article/details/47128423)
 
 ```shell
 sudo yum install glibc-devel.i686
@@ -33,7 +33,7 @@ sudo yum install glibc-devel.i686
 
 **错误信息：**`"/usr/include/c++/13/bits/atomic_base.h:35:10: fatal error: bits/c++config.h: No such file or directory"`
 
-参考: https://blog.csdn.net/Edidaughter/article/details/122627186
+参考: CSDN Blog [</usr/include/c++/7/cstdlib:41:10: fatal error: bits/c++config.h: 没有那个文件或目录>](https://blog.csdn.net/Edidaughter/article/details/122627186)
 
 ```shell
 sudo apt-get install gcc-multilib g++-multilib
@@ -48,7 +48,7 @@ sudo apt-get install gcc-multilib g++-multilib
 
 **错误信息：**`"bin/libstdc++.so.6: version 'GLIBCXX_3.4.20' not found"`
 
-Metamod:Source 文档：[<Installing_Metamod:Source>](https://wiki.alliedmods.net/Installing_Metamod:Source#Normal_Installation) 解释了问题产生原因
+产生原因：Metamod:Source Documentation [<Installing_Metamod:Source>](https://wiki.alliedmods.net/Installing_Metamod:Source#Normal_Installation) 
 
 - 方案一
 
@@ -88,4 +88,4 @@ Metamod:Source 文档：[<Installing_Metamod:Source>](https://wiki.alliedmods.ne
 
 **异常表现：**`日志文件一直是空的`
 
-参考：https://github.com/gabime/spdlog/wiki/0.-FAQ#the-log-file-remains-empty
+参考：spdlog wiki [<0. FAQ>](https://github.com/gabime/spdlog/wiki/0.-FAQ#the-log-file-remains-empty)
