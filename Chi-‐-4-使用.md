@@ -1,4 +1,4 @@
-## 示例1
+## 示例 1
 
 ```sourcepawn
 #include <sourcemod>
@@ -63,9 +63,7 @@ Action CommandCallback(int client, int args)
 }
 ```
 
-## 示例2
-
-
+## 示例 2
 
 ```sourcepawn
 #include <sourcemod>
