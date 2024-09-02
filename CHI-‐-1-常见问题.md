@@ -43,8 +43,8 @@ sudo apt-get install gcc-multilib g++-multilib
 
 **错误信息：**`"[SM] Unable to load extension "log4sp.ext": Could not find interface: XXX"`
 
-- 检查 `log4sp.ext.XXX` 与操作系统是否匹配
-- 检查 `log4sp.ext.XXX` 的版本与 sourcemod 版本是否匹配
+- 检查 `log4sp.ext.so` 与操作系统是否匹配
+- 检查 `log4sp.ext.so` 的版本与 sourcemod 版本是否匹配
 
 **错误信息：**`"bin/libstdc++.so.6: version 'GLIBCXX_3.4.20' not found"`
 
@@ -81,8 +81,8 @@ sudo apt-get install gcc-multilib g++-multilib
 
 **错误信息：**`"[SM] Unable to load plugin "XXX.smx": Required extension "Logging for SourcePawn" file("log4sp.ext") not running"`
 
-- 检查是否已将 `log4sp.ext.XXX` 文件上传到 `"game/addons/sourcemod/extensions"`
-- 检查日志信息, 查看 `log4sp.ext.XXX` 加载失败的原因并解决
+- 检查是否已将 `log4sp.ext.so` 文件上传到 `"game/addons/sourcemod/extensions"`
+- 检查日志信息, 查看 `log4sp.ext.so` 加载失败的原因并解决
 
 ## 运行时与异常
 
