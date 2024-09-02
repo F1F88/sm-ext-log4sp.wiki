@@ -178,6 +178,6 @@ Action CommandCallback(int client, int args)
 }
 ```
 
-##### More Examples
+## More Examples
 
 https://github.com/F1F88/sm-ext-log4sp/tree/main/sourcemod/scripting
