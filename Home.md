@@ -1,10 +1,10 @@
-## Welcome to the log4sp wiki !
+## Welcome to the log4sp wiki
 
 Visit the links on the right to see the docs about the library.
 
 You are welcome to edit, fix, or improve them.
 
-## 欢迎来到 log4sp wiki ！
+## 欢迎来到 log4sp wiki
 
 请访问右侧的链接以查看有关该库的文档。
 
