@@ -48,7 +48,7 @@ sudo apt-get install gcc-multilib g++-multilib
 
 **错误信息：**`"bin/libstdc++.so.6: version 'GLIBCXX_3.4.20' not found"`
 
-- wiki 文章 [Installing_Metamod:Source](https://wiki.alliedmods.net/Installing_Metamod:Source#Normal_Installation) 解释了问题产生原因
+- 文档 [Installing_Metamod:Source](https://wiki.alliedmods.net/Installing_Metamod:Source#Normal_Installation) 解释了问题产生原因
 
 - 方案一
 
