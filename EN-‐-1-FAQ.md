@@ -39,12 +39,12 @@ reference: CSDN Blog [</usr/include/c++/7/cstdlib:41:10: fatal error: bits/c++co
 sudo apt-get install gcc-multilib g++-multilib
 ```
 
-##### Loading the log4sp extension failed
+## Loading the log4sp extension failed
 
 **Error:** `"[SM] Unable to load extension "log4sp.ext": Could not find interface: XXX"`
 
-- Check if the `log4sp.ext.XXX` matches the operating system
-- Check if the version of `log4sp.ext.XXX` matches the version of the sourcemod version
+- Check if the `log4sp.ext.so` matches the operating system
+- Check if the version of `log4sp.ext.so` matches the version of the sourcemod version
 
 **Error: **`"bin/libstdc++.so.6: version 'GLIBCXX_3.4.20' not found"`
 
@@ -82,5 +82,5 @@ sudo apt-get install gcc-multilib g++-multilib
 
 **Error:** `"[SM] Unable to load plugin "XXX.smx": Required extension "Logging for SourcePawn" file("log4sp.ext") not running"`
 
-- Check if the `log4sp.ext.XXX` file has been uploaded to `"game/addons/sourcemod/extensions"`
-- Check the log message, investigate the reason for the failed loading of `log4sp.ext.XXX`
+- Check if the `log4sp.ext.so` file has been uploaded to `"game/addons/sourcemod/extensions"`
+- Check the log message, investigate the reason for the failed loading of `log4sp.ext.so`
