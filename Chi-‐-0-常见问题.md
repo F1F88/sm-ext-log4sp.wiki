@@ -84,3 +84,9 @@ sudo apt-get install gcc-multilib g++-multilib
 
 - 检查是否已将 `log4sp.ext.XXX` 文件上传到 `"game/addons/sourcemod/extensions"`
 - 检查日志信息, 查看 `log4sp.ext.XXX` 加载失败的原因并解决
+
+## 运行时与异常
+
+#### 日志文件一直是空的
+
+参考：https://github.com/gabime/spdlog/wiki/0.-FAQ#the-log-file-remains-empty
