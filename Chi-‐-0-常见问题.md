@@ -87,6 +87,6 @@ sudo apt-get install gcc-multilib g++-multilib
 
 ## 运行时与异常
 
-**日志文件一直是空的**
+**异常表现：**`日志文件一直是空的`
 
 参考：https://github.com/gabime/spdlog/wiki/0.-FAQ#the-log-file-remains-empty
