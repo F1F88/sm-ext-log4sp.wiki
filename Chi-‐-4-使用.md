@@ -1,4 +1,4 @@
-## 入门示例
+## 示例1
 
 ```sourcepawn
 #include <sourcemod>
