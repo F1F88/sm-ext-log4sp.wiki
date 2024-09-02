@@ -179,6 +179,4 @@ Action CommandCallback(int client, int args)
 
 ## 更多示例
 
-- [API 测试](./sourcemod/scripting/log4sp-test.sp)
-
-- [性能测试](./sourcemod/scripting/log4sp-benchmark.sp)
+https://github.com/F1F88/sm-ext-log4sp/tree/main/sourcemod/scripting
