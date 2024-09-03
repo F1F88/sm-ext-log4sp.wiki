@@ -10,6 +10,6 @@
 
 1. 参照 [<编译构建>](https://github.com/F1F88/sm-ext-log4sp/wiki/CHI-%E2%80%90-2-%E7%BC%96%E8%AF%91%E6%9E%84%E5%BB%BA) 章节编译此项目
 
-2. 将编译成功后生成的 `"alliedmodders/sm-ext-log4sp/build/package/addons/sourcemod/extensions/log4sp.ext.so"` 文件上传到 `"game/addons/sourcemod/extensions"` 文件夹内
+2. 上传 `"alliedmodders/sm-ext-log4sp/build/package/addons/sourcemod/extensions/log4sp.ext.so"` 文件到 `"game/addons/sourcemod/extensions"` 文件夹内
 
 3. 在 sp 文件里使用 `#include <log4sp>` 引入头文件，即可使用 log4sp.ext 提供的 API（natives 函数）
