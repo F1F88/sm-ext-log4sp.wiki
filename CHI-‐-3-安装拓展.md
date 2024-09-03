@@ -1,6 +1,6 @@
 ## 下载发行版
 
-1. 从 [Actions](https://github.com/F1F88/sm-ext-log4sp/actions) 中下载已编译成功的软件包（注意选择合适的版本）
+1. 从 [Releases](https://github.com/F1F88/sm-ext-log4sp/releases) 中下载安装包（注意选择合适的版本）
 
 2. 将压缩包中的 `"addons/sourcemod/extensions/log4sp.ext.so"` 上传到 `"game/addons/sourcemod/extensions"` 文件夹内
 
