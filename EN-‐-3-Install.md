@@ -1,6 +1,6 @@
 ## Download release
 
-1. Download the compiled package from [Actions](https://github.com/F1F88/sm-ext-log4sp/actions) (take care to select the appropriate version)
+1. Download the install package from [Releases](https://github.com/F1F88/sm-ext-log4sp/releases) (take care to select the appropriate version)
 
 2. The compressed package in the `"addons/sourcemod/extensions/log4sp.ext.so"` upload `"game/addons/sourcemod/extensions"` folder
 
