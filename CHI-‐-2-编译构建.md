@@ -8,7 +8,7 @@ mkdir -p alliedmodders & cd alliedmodders
 git clone https://github.com/alliedmodders/ambuild
 # 安装 AMBuild
 # 直接安装可能会报错 "error: externally-managed-environment"
-# 解决办法参考 <0 常见问题>
+# 解决办法参考 <常见问题> 章节
 # pip install ./ambuild  
 
 # 下载 sourcemod （编译项目时所需的依赖）
