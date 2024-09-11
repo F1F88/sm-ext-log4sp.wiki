@@ -23,7 +23,7 @@ git clone --recursive https://github.com/alliedmodders/sourcemod -b 1.11-dev
 git clone https://gitclone.com/github.com/F1F88/sm-ext-log4sp.git
 
 # 准备 Build 文件夹
-mkdir -p sm-ext-log4sp/build & cd sm-ext-log4sp/build
+mkdir -p sm-ext-log4sp/build && cd sm-ext-log4sp/build
 
 # 记得把 $SOURCEMOD_HOME 替换为你的 sourcemod 环境变量或路径. 如 "~/sourcemod"
 python3 ../configure.py --enable-optimize --sm-path $SOURCEMOD_HOME
