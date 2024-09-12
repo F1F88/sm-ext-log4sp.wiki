@@ -7,7 +7,7 @@
     - smlatest: the latest development version of [sourcemod v1.12](https://www.sourcemod.net/downloads.php?branch=dev)
     - linux: for all linux systems
 
-        Smaller size, may appear on older systems bin/libstdc++.so.6: version ‘GLIBCXX_3.4.20’ not found
+        Smaller size, may encounter [bin/libstdc++.so.6: version 'GLIBCXX_3.4.20' not found](https://github.com/F1F88/sm-ext-log4sp/wiki/EN-%E2%80%90-1-FAQ#loading-the-log4sp-extension-failed) on older systems 
 
     - centos9: for CentOS Stream 9 systems
 
