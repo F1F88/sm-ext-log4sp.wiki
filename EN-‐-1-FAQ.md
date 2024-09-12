@@ -46,7 +46,7 @@ sudo apt-get install gcc-multilib g++-multilib
 - Check if the `log4sp.ext.so` matches the operating system
 - Check if the version of `log4sp.ext.so` matches the version of the sourcemod version
 
-**Error: **`"bin/libstdc++.so.6: version 'GLIBCXX_3.4.20' not found"`
+**Error:** `"bin/libstdc++.so.6: version 'GLIBCXX_3.4.20' not found"`
 
 - Metamod:Source Documentation [<Installing_Metamod:Source>](https://wiki.alliedmods.net/Installing_Metamod:Source#Normal_Installation) explains why
 
