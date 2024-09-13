@@ -1,15 +1,15 @@
 ## 依赖
 
 ```shell
-# 下载依赖
+# 创建工作文件夹
 mkdir -p alliedmodders & cd alliedmodders
 
 # 下载 AMBuild （用于编译项目）
 git clone https://github.com/alliedmodders/ambuild
 # 安装 AMBuild
-# 直接安装可能会报错 "error: externally-managed-environment"
-# 解决办法参考 <常见问题> 章节
 # pip install ./ambuild  
+# 注意：直接安装可能会遇到 "error: externally-managed-environment"
+# 解决办法：参考 <1 常见问题> 章节
 
 # 下载 sourcemod （编译项目时所需的依赖）
 # 如需构建 sm-1.12 版本，可以去掉 "-b 1.11-dev"
