@@ -1,4 +1,4 @@
-## 依赖
+## 环境依赖
 
 ```shell
 # 创建工作文件夹
@@ -25,7 +25,7 @@ git clone https://gitclone.com/github.com/F1F88/sm-ext-log4sp.git
 # 创建 Build 文件夹
 mkdir -p sm-ext-log4sp/build && cd sm-ext-log4sp/build
 
-# 如果 clone sourcemod 时存放到了其他路径，记得修改 '../../sourcemod' 
+# 如果下载依赖 sourcemod 时存放到了其他路径，记得修改 '../../sourcemod' 
 python3 ../configure.py --enable-optimize --sm-path ../../sourcemod
 
 ambuild
