@@ -1,4 +1,4 @@
-## AMBuild install failed
+## Install the AMBuild failed
 
 **Error:** `"error: externally-managed-environment"`
 
@@ -13,7 +13,7 @@ sudo mv /usr/lib/python3.x/EXTERNALLY-MANAGED /usr/lib/python3.x/EXTERNALLY-MANA
 pip install ./ambuild
 ```
 
-## Compiler extension failed
+## Build the extension failed
 
 **Error:** `"Unable to find a suitable CXX compiler"`
 
@@ -39,7 +39,7 @@ reference: CSDN Blog [</usr/include/c++/7/cstdlib:41:10: fatal error: bits/c++co
 sudo apt-get install gcc-multilib g++-multilib
 ```
 
-## Loading the log4sp extension failed
+## Loading the extension failed
 
 **Error:** `"[SM] Unable to load extension "log4sp.ext": Could not find interface: XXX"`
 
@@ -84,3 +84,9 @@ sudo apt-get install gcc-multilib g++-multilib
 
 - Check if the `log4sp.ext.so` file has been uploaded to `"game/addons/sourcemod/extensions"`
 - Check the log message, investigate the reason for the failed loading of `log4sp.ext.so`
+
+## Run-time exception
+
+**exception symptom:** `The log file remains empty.`
+
+reference: spdlog wiki [<0. FAQ - The log file remains empty>](https://github.com/gabime/spdlog/wiki/0.-FAQ#the-log-file-remains-empty)
