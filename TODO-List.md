@@ -29,3 +29,7 @@
       - 问题1：如何识别自定义的 sink 类型
 
       - 问题2：如何自定义构造器
+
+5. 添加 LogStackTrace，LogAction，ThrowError，ThrowNativeError 类似的 API
+
+    - 这些方法写入的是 sm 的日志文件，实现后能减少来回查看 log4sp 和 sm 两份日志文件的情况
