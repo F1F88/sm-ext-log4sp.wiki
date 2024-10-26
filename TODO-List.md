@@ -33,3 +33,7 @@
 5. 添加 LogStackTrace，LogAction，ThrowError，ThrowNativeError 类似的 API
 
     - 这些方法写入的是 sm 的日志文件，实现后能减少来回查看 log4sp 和 sm 两份日志文件的情况
+
+6. 通过定义宏配置编译时低于这些级别的 log 为空函数体
+
+    - 例如: `#define LOG4SP_ACTIVE_LEVEL SPDLOG_LEVEL_INFO`
