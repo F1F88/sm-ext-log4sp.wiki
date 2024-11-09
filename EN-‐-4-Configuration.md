@@ -37,43 +37,5 @@ The full set of available options with their default values and documentation ar
      * Number of worker threads in the thread pool
      */
     "Log4sp_ThreadPoolThreadCount"  "1"
-
-    /**
-     * Default Logger name
-     */
-    "Log4sp_DefaultLoggerName"      "LOG4SP"
-
-    /**
-     * Default Logger type
-     * 0 = Asynchronous, blocking when the queue is full
-     * 1 = Asynchronous, old messages are overrun when the queue is full
-     * 2 = Asynchronous, new messages are discard when the queue is full
-     * Orther = Synchronous
-     */
-    "Log4sp_DefaultLoggerType"      "1"
-
-    /**
-     * Default Logger level
-     * option: "trace", "debug", "info", "warn", "error", "fatal", "off"
-     */
-    "Log4sp_DefaultLoggerLevel"     "info"
-
-    /**
-     * Default Logger message pattern
-     * option: https://github.com/gabime/spdlog/wiki/3.-Custom-formatting#pattern-flags
-     */
-    "Log4sp_DefaultLoggerPattern"   "[%Y-%m-%d %H:%M:%S.%e] [%n] [%l] %v"
-
-    /**
-     * Default Logger flush level
-     * option: "trace", "debug", "info", "warn", "error", "fatal", "off"
-     */
-    "Log4sp_DefaultLoggerFlushOn"   "off"
-
-    /**
-     * Default Logger backtrace message count
-     * 0 = Disable backtrace
-     */
-    "Log4sp_DefaultLoggerBacktrace" "0"
 }
 ```
