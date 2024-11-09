@@ -21,8 +21,8 @@
 }
 ```
 
-## 全部配置项
-下面是完整的可用键值及其默认值和文档，你只需要添加要修改的键值对到 `core.cfg` 文件里：
+## 完整配置项
+下面是完整的可用键值及其默认值和文档，只需要添加要修改的键值对到 `core.cfg` 文件里即可：
 
 ```
 "Core"
@@ -38,43 +38,5 @@
      * 线程池的工作线程个数
      */
     "Log4sp_ThreadPoolThreadCount"  "1"
-
-    /**
-     * 默认 Logger 的名称
-     */
-    "Log4sp_DefaultLoggerName"      "LOG4SP"
-
-    /**
-     * 默认 Logger 的类型
-     * 0 = 异步，队列已满时阻塞
-     * 1 = 异步，队列已满时丢弃旧的消息
-     * 2 = 异步，队列已满时丢弃新的消息
-     * 其他 = 同步
-     */
-    "Log4sp_DefaultLoggerType"      "1"
-
-    /**
-     * 默认 Logger 的日志级别
-     * 可选项："trace", "debug", "info", "warn", "error", "fatal", "off"
-     */
-    "Log4sp_DefaultLoggerLevel"     "info"
-
-    /**
-     * 默认 Logger 的日志消息模板
-     * 可选项：https://github.com/gabime/spdlog/wiki/3.-Custom-formatting#pattern-flags
-     */
-    "Log4sp_DefaultLoggerPattern"   "[%Y-%m-%d %H:%M:%S.%e] [%n] [%l] %v"
-
-    /**
-     * 默认 Logger 的刷新级别
-     * 可选项："trace", "debug", "info", "warn", "error", "fatal", "off"
-     */
-    "Log4sp_DefaultLoggerFlushOn"   "off"
-
-    /**
-     * 默认 Logger 的回溯消息条数
-     * 0 = 关闭回溯
-     */
-    "Log4sp_DefaultLoggerBacktrace" "0"
 }
 ```
