@@ -82,7 +82,12 @@ sudo apt-get install gcc-multilib g++-multilib
 **错误信息：**`"[SM] Unable to load plugin "XXX.smx": Required extension "Logging for SourcePawn" file("log4sp.ext") not running"`
 
 - 检查是否已将 `log4sp.ext.so` 文件上传到 `"game/addons/sourcemod/extensions"`
+
 - 检查日志信息, 查看 `log4sp.ext.so` 加载失败的原因并解决
+
+- 如果你不希望插件依赖于此拓展，可以在 `include <log4sp>` 前定义宏 `#define LOG4SP_NO_EXT`
+
+    这将把大部分 natives 替换为空，少部分打印日志的 natives 通过 sourcemod API 替代（日志级别在 INFO 以上的 natives）
 
 ## 运行时异常
 
