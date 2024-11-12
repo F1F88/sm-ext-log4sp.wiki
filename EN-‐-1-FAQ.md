@@ -46,38 +46,6 @@ sudo apt-get install gcc-multilib g++-multilib
 - Check if the `log4sp.ext.so` matches the operating system
 - Check if the version of `log4sp.ext.so` matches the version of the sourcemod version
 
-**Error:** `"bin/libstdc++.so.6: version 'GLIBCXX_3.4.20' not found"`
-
-- Metamod:Source Documentation [<Installing_Metamod:Source>](https://wiki.alliedmods.net/Installing_Metamod:Source#Normal_Installation) explains why
-
-- Option 1
-
-    ```shell
-    # Reference link: https://stackoverflow.com/questions/44773296/libstdc-so-6-version-glibcxx%203-4-20-not-found
-    sudo add-apt-repository ppa:ubuntu-toolchain-r/test
-    sudo apt-get update
-    sudo apt-get install gcc-4.9
-
-    # If the issue is resolved, the following step is not needed
-    # sudo apt-get upgrade libstdc++6
-    ```
-
-- Option 2
-
-    ```shell
-    # First, check if the operating system has the required GLIBCXX version
-    strings /usr/lib/x86_64-linux-gnu/libstdc++.so.6 | grep GLIBCXX
-    # Then check if the server has the required GLIBCXX version
-    strings ./server/bin/libstdc++.so | grep GLIBCXX
-    # If the operating system has it but the server doesn't
-    # try renaming the server's ./server/bin/libstdc++.so.6 file to use the operating system's version
-    mv ./server/bin/libstdc++.so ./server/bin/libstdc++.so.bk
-    ```
-
-- Option 3
-
-    Compile the project yourself
-
 ## Loading the plugin failed
 
 **Error:** `"[SM] Unable to load plugin "XXX.smx": Required extension "Logging for SourcePawn" file("log4sp.ext") not running"`
