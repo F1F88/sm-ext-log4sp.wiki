@@ -55,6 +55,14 @@ sudo yum install glibc-devel.i686
 sudo apt-get install gcc-multilib g++-multilib
 ```
 
+**错误信息**
+
+> /usr/bin/ld: cannot find -lstdc++
+
+**解决方案**
+
+> 可以简单的注释 `AMBuildScript` 文件中 `configure_linux` 函数的 `cxx.linkflags += ['-static-libstdc++']`
+
 ## 拓展加载失败
 
 **错误信息**
@@ -67,7 +75,15 @@ sudo apt-get install gcc-multilib g++-multilib
 
 2. 检查 `log4sp.ext.so` 的版本与 sourcemod 版本是否匹配
 
-## 加载依赖 Log4sp 拓展的插件失败
+**错误信息**
+
+> bin/libstdc++.so.6: version 'GLIBCXX_3.4.20' not found
+
+**解决方案**
+
+> 参考 [#6](https://github.com/F1F88/sm-ext-log4sp/issues/6)
+
+## 插件加载失败
 
 **错误信息**
 
