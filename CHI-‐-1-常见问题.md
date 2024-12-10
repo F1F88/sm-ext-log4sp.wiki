@@ -1,8 +1,12 @@
-## 安装 AMBuild 时报错
+## 安装 AMBuild 失败
 
-**错误信息：**`"error: externally-managed-environment"`
+**错误信息**
 
-参考：CSDN Blog [<解决运行pip install时提示错误：error: externally-managed-environment>](https://blog.csdn.net/2202_75762088/article/details/134625775)
+> error: externally-managed-environment
+
+**解决方案**
+
+> 参考： <解决运行pip install时错误> [链接（CSDN）](https://blog.csdn.net/2202_75762088/article/details/134625775)
 
 ```shell
 # Ubantu 默认没有安装 pip
@@ -13,53 +17,74 @@ sudo mv /usr/lib/python3.x/EXTERNALLY-MANAGED /usr/lib/python3.x/EXTERNALLY-MANA
 pip install ./ambuild
 ```
 
-## 编译拓展时报错
+## 编译拓展失败
 
-**错误信息：**`"Unable to find a suitable CXX compiler"`
+**错误信息**
 
-参考: CSDN Blog [<安装Cmake时如何解决 Cannot find appropriate C++ compiler on this system>](https://blog.csdn.net/weixin_38939826/article/details/105174347)
+> Unable to find a suitable CXX compiler
+
+**解决方案**
+
+> 参考: <解决 Cannot find appropriate C++ compiler on this system> [链接（CSDN）](https://blog.csdn.net/weixin_38939826/article/details/105174347)
 
 ```shell
 sudo yum install gcc-c++ libstdc++-devel
 ```
 
-**错误信息：**`"gnu/stubs-32.h: No such file or directory"`
+**错误信息**
 
-参考：CSDN Blog [<编译GCC-4.8出现的错误 —— Linux gnu/stubs-32.h: No such file or directory>](https://blog.csdn.net/wang_xijue/article/details/47128423)
+> gnu/stubs-32.h: No such file or directory
+
+**解决方案**
+
+> 参考：<编译GCC-4.8出现错误>[链接（CSDN）](https://blog.csdn.net/wang_xijue/article/details/47128423)
 
 ```shell
 sudo yum install glibc-devel.i686
 ```
 
-**错误信息：**`"/usr/include/c++/13/bits/atomic_base.h:35:10: fatal error: bits/c++config.h: No such file or directory"`
+**错误信息**
 
-参考: CSDN Blog [</usr/include/c++/7/cstdlib:41:10: fatal error: bits/c++config.h: 没有那个文件或目录>](https://blog.csdn.net/Edidaughter/article/details/122627186)
+> "/usr/include/c++/13/bits/atomic_base.h:35:10: fatal error: bits/c++config.h: No such file or directory"
+
+**解决方案**
+
+> 参考：<fatal error: bits/c++config.h>[链接（CSDN）](https://blog.csdn.net/Edidaughter/article/details/122627186)
 
 ```shell
 sudo apt-get install gcc-multilib g++-multilib
 ```
 
-## 加载拓展时报错
+## 拓展加载失败
 
-**错误信息：**`"[SM] Unable to load extension "log4sp.ext": Could not find interface: XXX"`
+**错误信息**
 
-- 检查 `log4sp.ext.so` 与操作系统是否匹配
-- 检查 `log4sp.ext.so` 的版本与 sourcemod 版本是否匹配
+> [SM] Unable to load extension "log4sp.ext": Could not find interface: **
 
-## 加载插件时报错
+**解决方案**
 
-**错误信息：**`"[SM] Unable to load plugin "XXX.smx": Required extension "Logging for SourcePawn" file("log4sp.ext") not running"`
+1. 检查 `log4sp.ext.so` 与操作系统是否匹配
 
-- 检查是否已将 `log4sp.ext.so` 文件上传到 `"game/addons/sourcemod/extensions"`
+2. 检查 `log4sp.ext.so` 的版本与 sourcemod 版本是否匹配
 
-- 检查日志信息, 查看 `log4sp.ext.so` 加载失败的原因并解决
+## 加载依赖 Log4sp 拓展的插件失败
 
-- 如果你不希望插件依赖于此拓展，可以在 `include <log4sp>` 前定义宏 `#define LOG4SP_NO_EXT`
+**错误信息**
 
-    这将把大部分 natives 替换为空，少部分打印日志的 natives 通过 sourcemod API 替代（日志级别在 INFO 以上的 natives）
+> [SM] Unable to load plugin "**.smx": Required extension "Logging for SourcePawn" file("log4sp.ext") not running
+
+**解决方案**
+
+1. 检查是否已将 `log4sp.ext` 拓展文件上传到 `"game/addons/sourcemod/extensions"`
+
+2. 检查日志信息, 查看 `log4sp.ext` 加载失败的原因并解决
 
 ## 运行时异常
 
-**异常表现：**`日志文件一直是空的`
+**异常表现**
 
-参考：spdlog wiki [<0. FAQ - the-log-file-remains-empty>](https://github.com/gabime/spdlog/wiki/0.-FAQ#the-log-file-remains-empty)
+> 已经执行了 logger.Log(...) ，但日志文件是空的
+
+**解决方案**
+
+> 参考：spdlog wiki [<0. FAQ - the-log-file-remains-empty>](https://github.com/gabime/spdlog/wiki/0.-FAQ#the-log-file-remains-empty)
