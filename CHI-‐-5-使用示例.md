@@ -1,3 +1,100 @@
+# 快速入门
+
+开始前，请确保您已经正确安装 Log4sp 拓展，否则代码可能不生效。（参考[《3 - 安装拓展》](https://github.com/F1F88/sm-ext-log4sp/wiki/CHI-%E2%80%90-3-%E5%AE%89%E8%A3%85%E6%8B%93%E5%B1%95)）
+
+## 一、Hello Log4sp
+
+由于 Log4sp 不是 SourceMod 自带的拓展接口，所以需要自己导入 Log4sp 库的头文件，告诉编译器如何处理它们。
+
+引入 Log4sp 库不必手动一个头文件一个头文件的导入，`log4sp.inc` 贴心的处理了 Log4sp 库全部 API，只需使用下面的代码导入一次头文件，即可使用所有 Log4sp 库提供的 API：
+
+```sourcepawn
+#include <log4sp>
+```
+
+接下来注册一个服务器控制台指令，当指令触发时，输出 "Hello Log4sp!" 日志消息。
+
+```sourcepawn
+public void OnPluginStart()
+{
+    // 注册控制台指令，每次触发这个指令时，调用 CommandHello 函数
+    RegConsoleCmd("sm_hello", CommandHello);
+}
+
+Action CommandHello(int client, int args)
+{
+    // 创建输出源，指定记录器将日志消息输出到服务器控制台
+    Sink sinks[1];
+    sinks[0] = new ServerConsoleSink();
+
+    // 创建一个名为 "hello" 的记录器
+    Logger log = new Logger("hello", sinks, 1);
+
+    // 输出日志消息
+    log.Info("hello Log4sp!");
+
+    // 结束，释放创建的 handle
+    delete log;
+    delete sinks[0];
+
+    return Plugin_Handled;
+}
+
+```
+
+如果不需要使用 Sink 或修改 Sink 的配置，也可以使用 Logger 的静态工厂方法简化 `CommandHello` 函数
+
+```sourcepawn
+Action CommandHello(int client, int args)
+{
+    // 创建一个名为 "hello" 的，输出到服务器控制台的记录器
+    Logger log = Logger.CreateServerConsoleLogger("hello");
+
+    // 输出日志消息
+    log.Info("hello Log4sp!");
+
+    // 结束，释放创建的 handle
+    delete log;
+
+    return Plugin_Handled;
+}
+```
+
+完整代码
+```sourcepawn
+#include <sourcemod>
+#include <log4sp>
+
+public void OnPluginStart()
+{
+    // 注册控制台指令，每次触发这个指令时，调用 CommandHello 函数
+    RegConsoleCmd("sm_hello", CommandHello);
+}
+
+Action CommandHello(int client, int args)
+{
+    // 创建一个名为 "hello" 的，输出到服务器控制台的记录器
+    Logger log = Logger.CreateServerConsoleLogger("hello");
+
+    // 输出日志消息
+    log.Info("hello Log4sp!");
+
+    // 结束，释放创建的 handle
+    delete log;
+
+    return Plugin_Handled;
+}
+```
+
+## 二、日志过滤
+## 三、日志模板
+## 四、刷新级别
+## 五、日志回溯
+## 六、异步记录器
+## 七、参数格式化
+## 八、多输出源
+## 九、控制台指令
+
 ## 示例 1
 
 ```sourcepawn
