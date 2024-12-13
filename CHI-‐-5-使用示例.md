@@ -4,15 +4,13 @@
 
 ## 一、Hello Log4sp
 
-由于 Log4sp 不是 SourceMod 自带的拓展接口，所以需要自己导入 Log4sp 库的头文件，告诉编译器如何处理它们。
-
-引入 Log4sp 库不必手动一个头文件一个头文件的导入，`log4sp.inc` 贴心的处理了 Log4sp 库全部 API，只需使用下面的代码导入一次头文件，即可使用所有 Log4sp 库提供的 API：
+`log4sp.inc` 贴心的处理了 Log4sp 库全部 API，所以不必手动一个头文件一个头文件的导入，只需一行代码即可导入 Log4sp 全部头文件：
 
 ```sourcepawn
 #include <log4sp>
 ```
 
-接下来注册一个服务器控制台指令，当指令触发时，输出 "Hello Log4sp!" 日志消息。
+接下来演示如何注册一个服务器控制台指令，并在指令被触发时，使用 Log4sp 的记录器记录一条 "Hello Log4sp!" 日志消息。
 
 ```sourcepawn
 public void OnPluginStart()
@@ -42,7 +40,7 @@ Action CommandHello(int client, int args)
 
 ```
 
-如果不需要使用 Sink 或修改 Sink 的配置，也可以使用 Logger 的静态工厂方法简化 `CommandHello` 函数
+如果你不需要修改 Sink 的配置或直接使用 Sink，也可以使用 Logger methodmap 中的静态工厂方法来简化代码
 
 ```sourcepawn
 Action CommandHello(int client, int args)
@@ -87,13 +85,96 @@ Action CommandHello(int client, int args)
 ```
 
 ## 二、日志过滤
+
+Log4sp 定义了 7 个不同的日志级别，从低往高的日志级别依次为：trace、debug、info、warn、error、fatal、off
+
+Logger 默认的日志级别为 LogLevel_Info，这意味着默认情况下，所有 trace 和 debug 级别的日志消息不会被输出。
+
+你可以使用 Logger.SetLevel 或 Sink.SetLevel 修改日志级别。
+
+例如 `Logger.SetLevel(LogLevel_Off)`，将禁用所有的日志输出。
+
 ## 三、日志模板
+
+不仅限于根据格式字符串对参数进行格式化，Log4sp 还能够在格式化后的日志消息基础上附加额外的信息，例如记录日志的时间、负责记录日志的记录器的名称、日志消息的级别等。
+
+Logger 默认的日志模板为: "[%Y-%m-%d %H:%M:%S.%e] [%n] [%l] [%s:%#] %v"
+
+这意味着默认情况下，所有日志消息输出前都会附加以下信息：时间、记录器名称、日志级别、源代码文件名和行号（如果有）。
+
+你可以使用 Logger.SetPattern 或者 Sink.SetPattern 修改日志模板。
+
+完整的模板文档参考： [spdlog wiki](https://github.com/gabime/spdlog/wiki/3.-Custom-formatting#pattern-flags)
+
 ## 四、刷新级别
+
+通常，日志消息通常不会立即写入输出源，而是在底层代码[认为合适时](https://github.com/gabime/spdlog/wiki/7.-Flush-policy)才将日志消息刷新到输出源，从而保证良好的性能。所以你可能会遇到使用 Logger.Log 记录一条日志到某个文件后，再打开文件可能什么都日志消息都没有。
+
+Logger.FlushOn 允许你指定一个日志级别，当日志消息的级别大于等于指定的级别时，将直接刷新到输出源。
+
+例如 `Logger.FlushOn(LogLevel_Trace)` 将使所有日志消息立即刷新到输出源。
+
 ## 五、日志回溯
+
+日志回溯功能能够将 trace 和 debug 级别的日志消息存储在一个环形缓冲区中，以在需要的时候输出这些日志消息。
+
+回溯缓冲区可存储的日志条数需要在启用日志回溯时指定，例如 `Logger.EnableBacktrace(32)` 将启用回溯功能，并且存储 32 条 trace 和 debug 级别的日志消息。你可以使用 `Logger.DumpBacktrace()` 来输出已缓存的日志消息。
+
 ## 六、异步记录器
+
+异步记录器（Logger）能够将记录日志操作交给后台线程处理，以避免阻塞主线程。
+
+后台线程通过一个任务队列存储待处理日志消息，当队列已满时，有三种不同的处理策略：
+
+1. block（默认）：阻塞主线程，直到队列空出新的位置
+
+2. OverrunOldest：丢弃队列中加入时间最早的消息
+
+3. DiscardNew：丢弃队列中加入时间最晚的消息
+
+但这比同步 Logger 要慢，因为需要保证多线程并发安全（加锁）。推荐使用同步 Logger 因为没有并发安全问题可以直接组合单线程版 Sink 使用，代码更简洁可靠，当然性能也是最快的。在基准测试中，每秒能够写入两百多万条日志消息，即使按 100 tick 计算，每 tick 能写入两万多条的日志消息。我相信在 SourceMod 99.99% 的场景中不会出现这么大的日志写入量，如果有，你也许应该先考虑是不是架构设计有问题。
+
 ## 七、参数格式化
+
+`Logger.Log()` 不支持格式化参数，对于参数格式化，需要使用 `Logger.LogAmxTpl()` 或 `Logger.LogEx()` 替代
+
+二者的区别是：
+
+- `Logger.LogAmxTpl()`：在内部调用了 SourceMod 的 Format 接口，最大格式化字符串的长度限制为 2048 字符，还有一个[缓冲区可能溢满的 BUG](https://github.com/alliedmodders/sourcemod/issues/2221)
+
+- `Logger.LogEx()`：在内部重写了 SourceMod 的 Format 接口，最大格式化字符串长度不受限制，并且修复了缓冲区可能溢满的 BUG
+
+相同之处是：
+
+- 使用方法相同：你可以参照 [Format 文档](https://wiki.alliedmods.net/Format_Class_Functions_(SourceMod_Scripting)) 来使用 `Logger.LogEx()`
+
+- 性能几乎相同：`Logger.LogEx()` 重写 Format 接口时也进行了大量的优化，所以在性能上不仅不逊色于 `Logger.LogAmxTpl()`，甚至有时还能还有极小幅度的领先
+
 ## 八、多输出源
+
+推荐的做法
+
+```sourcepawn
+Logger log;
+
+void CreateMultiSinkLogger()
+{
+    Sink sinks[2];
+    sinks[0] = new ServerConsoleSink();
+    sinks[1] = new BaseFileSink("log_file.log");
+
+    log = new Logger("multi-sink-logger", sinks, 2);
+
+    // 当你不再需要对 Sink 操作或修改配置时，可以直接释放它
+    // 这是为了释放 handle，不会影响已经引用它的 logger
+    delete sinks[0];
+    delete sinks[1];
+}
+```
+
 ## 九、控制台指令
+
+
 
 ## 示例 1
 
