@@ -1,10 +1,8 @@
-# 快速入门
-
 开始前，请确保您已经参考[安装拓展](https://github.com/F1F88/sm-ext-log4sp/wiki/CHI-%E2%80%90-3-%E5%AE%89%E8%A3%85%E6%8B%93%E5%B1%95)正确安装了 log4sp 拓展，否则代码可能不生效。
 
-## 一、Hello Log4sp
+## 一、快速入门
 
-首先通过一个简单的示例来快速入门。示例的目标是注册一个控制台指令，每当指令触发时，记录 "Hello Log4sp!" 日志消息。
+首先通过一个简单的 `Hello Log4sp` 示例来快速入门。示例的目标是注册一个控制台指令，每当指令触发时，记录 "Hello Log4sp!" 日志消息。
 
 接下来从导入头文件开始。为了提高代码的可维护性，log4sp methodmap 分散在不同的[头文件](https://github.com/F1F88/sm-ext-log4sp/tree/main/sourcemod/scripting/include)里，这本需要一个一个手动导入，步骤繁琐且重复，所以 [log4sp.inc](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp.inc) 贴心的处理了 log4sp 全部头文件，只需下面这一行代码导入即可：
 
