@@ -1,85 +1,71 @@
 # 快速入门
 
-开始前，请确保您已经正确安装 Log4sp 拓展，否则代码可能不生效。（参考[《3 - 安装拓展》](https://github.com/F1F88/sm-ext-log4sp/wiki/CHI-%E2%80%90-3-%E5%AE%89%E8%A3%85%E6%8B%93%E5%B1%95)）
+开始前，请确保您已经参考[安装拓展](https://github.com/F1F88/sm-ext-log4sp/wiki/CHI-%E2%80%90-3-%E5%AE%89%E8%A3%85%E6%8B%93%E5%B1%95)正确安装了 log4sp 拓展，否则代码可能不生效。
 
 ## 一、Hello Log4sp
 
-`log4sp.inc` 贴心的处理了 Log4sp 库全部 API，所以不必手动一个头文件一个头文件的导入，只需一行代码即可导入 Log4sp 全部头文件：
+首先通过一个简单的示例来快速入门。示例的目标是注册一个控制台指令，每当指令触发时，记录 "Hello Log4sp!" 日志消息。
+
+接下来从导入头文件开始。为了提高代码的可维护性，log4sp methodmap 分散在不同的[头文件](https://github.com/F1F88/sm-ext-log4sp/tree/main/sourcemod/scripting/include)里，这本需要一个一个手动导入，步骤繁琐且重复，所以 [log4sp.inc](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp.inc) 贴心的处理了 log4sp 全部头文件，只需下面这一行代码导入即可：
 
 ```sourcepawn
 #include <log4sp>
 ```
 
-接下来演示如何注册一个服务器控制台指令，并在指令被触发时，使用 Log4sp 的记录器记录一条 "Hello Log4sp!" 日志消息。
-
 ```sourcepawn
 public void OnPluginStart()
 {
-    // 注册控制台指令，每次触发这个指令时，调用 CommandHello 函数
-    RegConsoleCmd("sm_hello", CommandHello);
+    RegConsoleCmd("sm_hello", CommandHello);    // 注册控制台指令
 }
 
 Action CommandHello(int client, int args)
 {
-    // 创建输出源，指定记录器将日志消息输出到服务器控制台
     Sink sinks[1];
-    sinks[0] = new ServerConsoleSink();
+    sinks[0] = new ServerConsoleSink();         // 创建输出源，指定记录器将日志消息输出到服务器控制台
+    
+    Logger log = new Logger("hello", sinks, 1); // 创建一个名为 "hello" 的记录器
 
-    // 创建一个名为 "hello" 的记录器
-    Logger log = new Logger("hello", sinks, 1);
-
-    // 输出日志消息
-    log.Info("hello Log4sp!");
-
-    // 结束，释放创建的 handle
-    delete log;
-    delete sinks[0];
-
+    log.Info("Hello Log4sp!");                  // 输出日志消息
+    
+    delete sinks[0];    // 结束，清理 Handle
+    delete log;         // 结束，清理 Handle
     return Plugin_Handled;
 }
 
 ```
 
-如果你不需要修改 Sink 的配置或直接使用 Sink，也可以使用 Logger methodmap 中的静态工厂方法来简化代码
+如果不需要直接使用 Sink 或者修改 Sink 的属性，更简单的方法是使用 Logger methodmap 的静态工厂方法来创建 Logger
 
 ```sourcepawn
 Action CommandHello(int client, int args)
 {
-    // 创建一个名为 "hello" 的，输出到服务器控制台的记录器
-    Logger log = Logger.CreateServerConsoleLogger("hello");
+    Logger log = Logger.CreateServerConsoleLogger("hello"); // 创建一个名为 "hello" 的，输出到服务器控制台的记录器
 
-    // 输出日志消息
-    log.Info("hello Log4sp!");
+    log.Info("hello Log4sp!");  // 输出日志消息
 
-    // 结束，释放创建的 handle
-    delete log;
-
+    delete log;                 // 结束，清理 Handle
     return Plugin_Handled;
 }
 ```
 
-完整代码
+完整代码如下
+
 ```sourcepawn
 #include <sourcemod>
 #include <log4sp>
 
 public void OnPluginStart()
 {
-    // 注册控制台指令，每次触发这个指令时，调用 CommandHello 函数
-    RegConsoleCmd("sm_hello", CommandHello);
+    RegConsoleCmd("sm_hello", CommandHello); // 注册控制台指令
 }
 
 Action CommandHello(int client, int args)
 {
-    // 创建一个名为 "hello" 的，输出到服务器控制台的记录器
-    Logger log = Logger.CreateServerConsoleLogger("hello");
+    Logger log = Logger.CreateServerConsoleLogger("hello"); // 创建一个名为 "hello" 的，输出到服务器控制台的记录器
 
-    // 输出日志消息
-    log.Info("hello Log4sp!");
+    log.Info("hello Log4sp!");  // 输出日志消息
 
-    // 结束，释放创建的 handle
-    delete log;
-
+    delete log;                 // 结束，释放创建的 handle
     return Plugin_Handled;
 }
 ```
@@ -88,273 +74,181 @@ Action CommandHello(int client, int args)
 
 Log4sp 定义了 7 个不同的日志级别，从低往高的日志级别依次为：trace、debug、info、warn、error、fatal、off
 
-Logger 默认的日志级别为 LogLevel_Info，这意味着默认情况下，所有 trace 和 debug 级别的日志消息不会被输出。
+记录日志消息时，先比较目标日志的级别与 Logger 设定的级别，如果目标级别低于设定级别，这条日志消息就不会传递给 Sink；
 
-你可以使用 Logger.SetLevel 或 Sink.SetLevel 修改日志级别。
+日志消息传递到 Sink 后，再比较目标日志的级别与 Sink 设定的级别，如果目标级别低于设定级别，该 Sink 就不会输出这条日志。
 
-例如 `Logger.SetLevel(LogLevel_Off)`，将禁用所有的日志输出。
+Logger 可以通过 [Logger.SetLevel](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L142) 修改日志级别，默认为 `LogLevel_Info`；即默认情况下，Logger 不会输出 trace 和 debug 级别的日志消息；
+
+Sink 可以通过 [Sink.SetLevel](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/sinks/sink.inc#L29) 修改日志级别，默认为 `LogLevel_Trace`；即默认情况下，Sink 会输出所有日志消息。
 
 ## 三、日志模板
 
-不仅限于根据格式字符串对参数进行格式化，Log4sp 还能够在格式化后的日志消息基础上附加额外的信息，例如记录日志的时间、负责记录日志的记录器的名称、日志消息的级别等。
+日志模板是用来定义日志格式的一种机制，允许自定义日志的输出样式，附加其他信息（如记录日志的时间、记录器的名称、日志的级别等）。
 
-Logger 默认的日志模板为: "[%Y-%m-%d %H:%M:%S.%e] [%n] [%l] [%s:%#] %v"
+Logger 可以通过 [Logger.SetPattern](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L153) 修改日志模板；
 
-这意味着默认情况下，所有日志消息输出前都会附加以下信息：时间、记录器名称、日志级别、源代码文件名和行号（如果有）。
+Sink 可以通过 [Sink.SetPattern](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L39) 修改日志模板。
 
-你可以使用 Logger.SetPattern 或者 Sink.SetPattern 修改日志模板。
+默认日志模板：
 
-完整的模板文档参考： [spdlog wiki](https://github.com/gabime/spdlog/wiki/3.-Custom-formatting#pattern-flags)
+> [%Y-%m-%d %H:%M:%S.%e] [%n] [%l] [%s:%#] %v
+
+> [2024-08-01 12:34:56:789] [log4sp] [info] [example.sp:123] message
+
+其中源代码位置 _"[%s:%#]"_ 只有在使用 [Logger.LogSrc](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L179) 和 [Logger.LogLoc](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L192) 时才有效。前者输出调用 Logger.LogSrc 的位置，后者根据传入参数输出自定义位置。
+
+日志模板占位符详解： [spdlog wiki](https://github.com/gabime/spdlog/wiki/3.-Custom-formatting#pattern-flags)
 
 ## 四、刷新级别
 
-通常，日志消息通常不会立即写入输出源，而是在底层代码[认为合适时](https://github.com/gabime/spdlog/wiki/7.-Flush-policy)才将日志消息刷新到输出源，从而保证良好的性能。所以你可能会遇到使用 Logger.Log 记录一条日志到某个文件后，再打开文件可能什么都日志消息都没有。
+通常，日志消息通常不会立即写入输出源，而是在底层代码[认为合适时](https://github.com/gabime/spdlog/wiki/7.-Flush-policy)才将日志消息刷新到输出源，从而保证良好的性能。
 
-Logger.FlushOn 允许你指定一个日志级别，当日志消息的级别大于等于指定的级别时，将直接刷新到输出源。
-
-例如 `Logger.FlushOn(LogLevel_Trace)` 将使所有日志消息立即刷新到输出源。
+可以通过 [Logger.Flush](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L248) 手动刷新，也可以使用[Logger.FlushOn](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L262) 修改触发自动刷新的最低日志级别，默认为 `LogLevel_Off`。
 
 ## 五、日志回溯
 
-日志回溯功能能够将 trace 和 debug 级别的日志消息存储在一个环形缓冲区中，以在需要的时候输出这些日志消息。
-
-回溯缓冲区可存储的日志条数需要在启用日志回溯时指定，例如 `Logger.EnableBacktrace(32)` 将启用回溯功能，并且存储 32 条 trace 和 debug 级别的日志消息。你可以使用 `Logger.DumpBacktrace()` 来输出已缓存的日志消息。
+此功能使用一个环形缓冲区存储 trace 和 debug 级别的日志消息，以在需要的时候使用 [Logger.DumpBacktrace](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L286) 输出储存的日志消息。
 
 ## 六、异步记录器
 
-异步记录器（Logger）能够将记录日志操作交给后台线程处理，以避免阻塞主线程。
+异步记录器（Async Logger）将记录日志操作移交给后台线程处理，目的是避免阻塞主线程。移交的数据存储在一个任务队列中，由后台线程负责逐个处理。
 
-后台线程通过一个任务队列存储待处理日志消息，当队列已满时，有三种不同的处理策略：
+当任务队列被填满，无法继续添加新的任务数据时，根据溢出策略（创建异步记录器时指定）有以下三种不同的处理方案：
 
-1. block（默认）：阻塞主线程，直到队列空出新的位置
+1. block（默认）：阻塞主线程，直到任务队列有新的位置
 
 2. OverrunOldest：丢弃队列中加入时间最早的消息
 
 3. DiscardNew：丢弃队列中加入时间最晚的消息
 
-但这比同步 Logger 要慢，因为需要保证多线程并发安全（加锁）。推荐使用同步 Logger 因为没有并发安全问题可以直接组合单线程版 Sink 使用，代码更简洁可靠，当然性能也是最快的。在基准测试中，每秒能够写入两百多万条日志消息，即使按 100 tick 计算，每 tick 能写入两万多条的日志消息。我相信在 SourceMod 99.99% 的场景中不会出现这么大的日志写入量，如果有，你也许应该先考虑是不是架构设计有问题。
+> 主线程和后台线程是不同的线程，而多线程需要处理并发安全问题，线程池和任务队列等模块都增加了额外的步骤，所以在[基准测试](https://github.com/F1F88/sm-ext-log4sp/blob/main/readme-chi.md#%E6%80%A7%E8%83%BD%E6%B5%8B%E8%AF%95)的结果里，异步记录器大部分情况下比同步记录器慢一点。
+>
+> 推荐直接使用同步 Logger 即可，代码简洁可靠，性能高效稳定（根据基准测试，每秒能够写入 200 万条日志），足以满足绝大部分的需求。
 
 ## 七、参数格式化
 
-`Logger.Log()` 不支持格式化参数，对于参数格式化，需要使用 `Logger.LogAmxTpl()` 或 `Logger.LogEx()` 替代
+以 `Logger.Log` 为例，同一种记录日志函数共有三个重载方法（SourcePawn 不支持重载，实际上是不同的函数名）。
 
-二者的区别是：
+- [Logger.Log](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L169)
 
-- `Logger.LogAmxTpl()`：在内部调用了 SourceMod 的 Format 接口，最大格式化字符串的长度限制为 2048 字符，还有一个[缓冲区可能溢满的 BUG](https://github.com/alliedmodders/sourcemod/issues/2221)
+    - 不支持格式化参数
+    - 日志消息长度不受限制
+    - 速度非常快（因为不需要格式化参数）
 
-- `Logger.LogEx()`：在内部重写了 SourceMod 的 Format 接口，最大格式化字符串长度不受限制，并且修复了缓冲区可能溢满的 BUG
+- [Logger.LogEx](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L170)
 
-相同之处是：
+    - 支持格式化参数
+    - 日志消息长度不受限制
+    - 速度较快，但比 `Logger.Log` 慢一点
+    - 使用方法与 [Format](https://wiki.alliedmods.net/Format_Class_Functions_(SourceMod_Scripting)) 一致
+    - 在内部[重新实现](https://github.com/F1F88/sm-ext-log4sp/blob/main/src/log4sp/utils.h#L55) SourceMod 的 Format 接口
+    - 修复了[溢出宽度的 BUG](https://github.com/alliedmodders/sourcemod/issues/2221)
 
-- 使用方法相同：你可以参照 [Format 文档](https://wiki.alliedmods.net/Format_Class_Functions_(SourceMod_Scripting)) 来使用 `Logger.LogEx()`
+- [Logger.LogAmxTpl](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L171)
 
-- 性能几乎相同：`Logger.LogEx()` 重写 Format 接口时也进行了大量的优化，所以在性能上不仅不逊色于 `Logger.LogAmxTpl()`，甚至有时还能还有极小幅度的领先
+    - 支持格式化参数
+    - 日志消息最大长度为 2048 字符
+    - 速度较快，但比 `Logger.LogEx` 慢一点（基本可以算作误差）
+    - 使用方法与 [Format](https://wiki.alliedmods.net/Format_Class_Functions_(SourceMod_Scripting)) 一致
+    - 在内部直接调用 SourceMod 的 Format 接口
+    - 存在[溢出宽度的 BUG](https://github.com/alliedmodders/sourcemod/issues/2221)
 
 ## 八、多输出源
 
-推荐的做法
+Logger 和 Sink 是一对多的关系，每个 Logger 可以关联多个 Sink，记录日志时 Logger 将遍历关联的所有 Sink 进行输出。
 
-```sourcepawn
-Logger log;
+下面的代码将演示如何创建一个有 [ClientChatSink](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/sinks/client_chat_sink.inc)、[ServerConsoleSink](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/sinks/server_console_sink.inc)、[DailyFileSink](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/sinks/daily_file_sink.inc) 三个输出源的记录器：
 
-void CreateMultiSinkLogger()
-{
-    Sink sinks[2];
-    sinks[0] = new ServerConsoleSink();
-    sinks[1] = new BaseFileSink("log_file.log");
+1. 通过 [Logger 构造器](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L33)
 
-    log = new Logger("multi-sink-logger", sinks, 2);
+    ```sourcepawn
+    Logger CreateMultiSinkLogger()
+    {
+        char file[PLATFORM_MAX_PATH];
+        BuildPath(Path_SM, file, sizeof(file), "logs/test/multi-sink.log");
 
-    // 当你不再需要对 Sink 操作或修改配置时，可以直接释放它
-    // 这是为了释放 handle，不会影响已经引用它的 logger
-    delete sinks[0];
-    delete sinks[1];
-}
+        Sink sinks[3];
+        sinks[0] = new DailyFileSink(file);
+        sinks[1] = new ServerConsoleSink();
+        sinks[2] = new ClientChatSink();
+
+        Logger log = new Logger("multi-sink", sinks, 3);
+
+        // 不再使用 Sink handle，要记得释放
+        delete sinks[0];
+        delete sinks[1];
+        delete sinks[2];
+
+        return log;
+    }
+    ```
+
+2. 通过 [Logger.AddSink](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L294)
+
+    ```sourcepawn
+    Logger CreateMultiSinkLogger()
+    {
+        char file[PLATFORM_MAX_PATH];
+        BuildPath(Path_SM, file, sizeof(file), "logs/test/multi-sink.log");
+
+        Logger log = Logger.CreateDailyFileLogger("multi-sink", file);
+
+        ServerConsoleSink serverConsole = new ServerConsoleSink();
+        log.AddSink(serverConsole);
+        delete serverConsole;
+
+        ClientChatSink clientChat = new ClientChatSink();
+        log.AddSink(clientChat);
+        delete clientChat;
+
+        return log;
+    }
+    ```
+
+> 代码示例中，"delete sink" 不会造成空指针或者内存泄漏，这个操作只是释放了 sink handle，真正的 sink 对象会在没有任何对象使用它时自动释放，此处虽然 handle 不再使用 sink 对象，但还有 logger 在使用这些 sink。当此 logger 也被释放时，真正的 sink 对象才会被彻底释放。
+>
+> 如果没有 "delete sink"，即使 logger 被释放，这些 sink 也依然存在，因为 handle 仍在使用它们。虽然卸载插件时，handle 系统会发现并清理这些 sink，但仍建议自己管理好 handle 生命周期。
+
+## 九、复用 Sink
+
+多个 Logger 可以关联同一个 Sink，但需要注意线程安全问题。例如多个异步 Logger 使用同一个 Sink，则此 Sink 需要是多线程的，否则可能出现预料之外的问题。Sink 构造器默认创建的是单线程的 Sink，你可以在 Sink 的构造函数里指定 `multiThread = true` 改为创建多线程 Sink。
+
+## 十、控制台指令
+
+log4sp 提供了一个控制台指令 **`"sm log4sp"`**，对于不同的环境，无需修改插件的代码，可以在运行时动态的修改记录器属性。
+
+例如在测试环境中，可以在 cfg 配置文件里添加如下指令，以修改 "test" 的记录器的日志级别为 trace：
+
+```shell 
+sm log4sp set_lvl test trace
 ```
 
-## 九、控制台指令
+完整 log4sp 指令菜单：
 
-
-
-## 示例 1
-
-```sourcepawn
-#include <sourcemod>
-#include <sdktools>
-#include <log4sp>
-
-Logger myLogger;
-
-public void OnPluginStart()
-{
-    // 默认日志级别: LogLevel_Info
-    // 默认日志模板: [%Y-%m-%d %H:%M%S.e] [%n] [%l] %v
-    myLogger = Logger.CreateServerConsoleLogger("logger-example-1");
-
-    RegConsoleCmd("sm_log4sp_example1", CommandCallback);
-
-    // Debug 小于默认日志级别 Info, 所以这行代码不会输出日志消息
-    myLogger.Debug("===== 示例 1 代码初始化成功! =====");
-}
-
-/**
- * 获取玩家瞄准的实体信息
- */
-Action CommandCallback(int client, int args)
-{
-    if (client <= 0 || client > MaxClients || !IsClientInGame(client))
-    {
-        // [2024-08-01 12:34:56.789] [logger-example-1] [info] 指令只能在游戏中使用
-        myLogger.Info("指令只能在游戏中使用");
-        return Plugin_Handled;
-    }
-
-    int entity = GetClientAimTarget(client, false);
-    if (entity == -2)
-    {
-        // [2024-08-01 12:34:56.789] [logger-example-1] [fatal] 当前游戏不支持 GetClientAimTarget() 函数
-        myLogger.Fatal("当前游戏不支持 GetClientAimTarget() 函数");
-        return Plugin_Handled;
-    }
-
-    if (entity == -1)
-    {
-        // [2024-08-01 12:34:56.789] [logger-example-1] [warn] 玩家 (1) 没有瞄准实体
-        myLogger.Warn("玩家 (%d) 没有瞄准实体", client);
-        return Plugin_Handled;
-    }
-
-    if (!IsValidEntity(entity))
-    {
-        // [2024-08-01 12:34:56.789] [logger-example-1] [error] 实体 (444) 是无效的
-        myLogger.ErrorAmxTpl("实体 (%d) 是无效的", entity);
-        return Plugin_Handled;
-    }
-
-    char classname[64];
-    GetEntityClassname(entity, classname, sizeof(classname));
-
-    // [2024-08-01 12:34:56.789] [logger-example-1] [info] 玩家 (1) 瞄准了一个 (403 - prop_door_breakable) 实体
-    myLogger.InfoAmxTpl("玩家 (%d) 瞄准了 1 个 (%d - %s) 实体", client, entity, classname);
-
-    return Plugin_Handled;
-}
+```shell
+Logging for SourcePawn Menu:
+Usage: sm log4sp <function_name> <logger_name> [arguments]
+    get_lvl          - Gets a logger log level. [trace < debug < info < warn < error < fatal < off]
+    set_lvl          - Sets a logger log level. [trace < debug < info < warn < error < fatal < off]
+    set_pattern      - Sets a logger log pattern.
+    should_log       - Gets a logger whether logging is enabled for the given log level.
+    log              - Use a logger to log a message.
+    flush            - Manual flush a logger contents.
+    get_flush_lvl    - Gets the minimum log level that will trigger automatic flush.
+    set_flush_lvl    - Sets the minimum log level that will trigger automatic flush.
+    should_bt        - Gets a logger whether backtrace logging is enabled.
+    enable_bt        - Enable a logger backtrace logging.
+    disable_bt       - Disaable a logger backtrace logging.
+    dump_bt          - Dump a logger backtrace logging messages.
 ```
 
-## 示例 2
+## 十一、Handle 权限
 
-```sourcepawn
-#include <sourcemod>
-#include <log4sp>
+在 log4sp 默认权限下，Logger Handle 和 Sink Handle 可以被任意插件释放。同时每个 Logger handle 和 Sink handle 都有一个所有者，也就是 Handle 的创建者（插件）。卸载插件时，Handle 系统会尝试释放所有此插件创建的 Handle，从而避免内存泄漏。
 
-Logger myLogger;
+以上两种情况存在一个问题，即多个插件共用同一个 Handle 时，如果无意间释放了这个 Handle，可能导致其他使用者出现 INVALID_HANDLE 错误。对于这个问题，可以使用 [Handle.Clone](https://sm.alliedmods.net/new-api/handles/Handle/Clone) 来解决。
 
-public void OnPluginStart()
-{
-    // 创建一个 单线程的, 名为 "myLogger" 的 Logger 对象
-    myLogger = Logger.CreateServerConsoleLogger("logger-example-2");
+## 十二、示例插件
 
-    // 配置 myLogger 的输出级别. 默认级别: LogLevel_Info
-    myLogger.SetLevel(LogLevel_Debug);
-
-    // 配置日志格式. 默认格式: [2014-10-31 23:46:59.678] [my_loggername] [info] Some message
-    myLogger.SetPattern("[Date: %Y/%m/%d %H:%M:%S] [Name: %n] [LogLevel: %l] [message: %v]");
-
-    /**
-     * 每个手动创建的 sink 都会注册到拓展内部的 sink register, 即引用数至少为 1
-     */
-    // 创建一个 Sink 对象, 用于输出到玩家控制台
-    ClientConsoleSinkST mySink = new ClientConsoleSinkST();
-
-    // 修改 mySink 的级别. 默认为 LogLevel_Trace
-    mySink.SetLevel(LogLevel_Info);
-
-    // 修改 mySink 过滤器. 默认输出给所有在游戏内的玩家
-    mySink.SetFilter(FilterAlivePlater);
-
-    // 添加 mySink 到 myLogger 的 Sink 列表里
-    myLogger.AddSink(mySink);
-
-    /**
-     * 现在 myLogger 有 2 个 Sink
-     * 1 个是 "Logger.CreateServerConsoleLogger()" 时, 添加的 ServerConsoleSink
-     * 1 个是 "myLogger.AddSink()" 时, 添加的 ClientConsoleSink
-     *
-     * 现在 mySink 的引用数为 2
-     * 1 个是 "new ClientConsoleSinkST()" 时, 注册到 SinkRegister 的引用
-     * 1 个是 "myLogger.AddSink()" 时, myLogger 对 mySink 的引用
-     */
-
-    // 如果后续不需要 mySink 修改, 可以直接 '删除' 它
-    delete mySink;
-
-    /**
-     * 这不会导致 INVALID_HANDLE, 因为 myLogger 还引用着 ClientConsoleSink
-     *
-     * "delete mySink;" 实际上做的只是从拓展内部的 SinkRegister 里删除对 mySink 的引用
-     * 所以 mySink 对象的引用数将 -1
-     * 但只有引用数减少至 0 时，mySink 对象才会真正的被 '删除'
-     *
-     * 在本示例中即为   "delete mySink;"    +   "myLogger.DropSink(mySink);"
-     * 也可以是         "delete mySink;"    +   "delete myLogger;"
-     */
-
-    RegConsoleCmd("sm_log4sp_example2", CommandCallback);
-
-    myLogger.Info("===== 示例 2 代码初始化成功! =====");
-}
-
-/**
- * ClientConsoleSink 的过滤器
- * 用于过滤掉死亡的玩家, 我们只输出日志信息给活着的玩家
- *
- * 只有 (IsClientInGame(client) && !IsFakeClient(client)) == true 时, 拓展才会调用 filter
- * 所以不必在 filter 内重复 IsClientInGame(client) 或 IsFakeClient(client)
- */
-Action FilterAlivePlater(int client)
-{
-    return IsPlayerAlive(client) ? Plugin_Continue : Plugin_Handled;
-}
-
-Action CommandCallback(int client, int args)
-{
-    static int count = 0;
-    ++count;
-
-    /**
-     * 由于 "mySink.SetLevel(LogLevel_Info);" 修改了级别
-     * 所以这条消息只会输出到 server console, 不会输出到 client console
-     */
-    myLogger.DebugAmxTpl("指令 'sm_log4sp_example2' 调用了 (%d) 次", count);
-
-    /**
-     * 由于 "myLogger.SetLevel(LogLevel_Debug);" 修改后的日志级别大于 LogLevel_Trace
-     * 所以这条消息不会输出到任何地方
-     */
-    myLogger.TraceAmxTpl("CommandCallback 参数： client (%d), args (%d)", client, args);
-
-    if (args >= 2)
-    {
-        LogLevel lvl = view_as<LogLevel>(GetCmdArgInt(1));
-        char buffer[256];
-        GetCmdArg(2, buffer, sizeof(buffer));
-
-        switch (lvl)
-        {
-            case LogLevel_Trace: myLogger.TraceAmxTpl("[%d] %s", count, buffer);
-            case LogLevel_Debug: myLogger.DebugAmxTpl("[%d] %s", count, buffer);
-            case LogLevel_Info:  myLogger.InfoAmxTpl("[%d] %s", count, buffer);
-            case LogLevel_Warn:  myLogger.WarnAmxTpl("[%d] %s", count, buffer);
-            case LogLevel_Error: myLogger.ErrorAmxTpl("[%d] %s", count, buffer);
-            case LogLevel_Fatal: myLogger.FatalAmxTpl("[%d] %s", count, buffer);
-            case LogLevel_Off:   myLogger.LogAmxTpl(LogLevel_Off, "[%d] %s", count, buffer);
-            default:             myLogger.WarnAmxTpl("[%d] The level (%d) cannot be resolved.", count, lvl);
-        }
-    }
-    return Plugin_Handled;
-}
-```
-
-## 更多示例
-
-https://github.com/F1F88/sm-ext-log4sp/tree/main/sourcemod/scripting
+更多示例插件源码：https://github.com/F1F88/sm-ext-log4sp/tree/main/sourcemod/scripting
