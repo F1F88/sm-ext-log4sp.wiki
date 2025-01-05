@@ -1,7 +1,7 @@
 开始前，请确保您已经参考 [**《安装拓展》**](https://github.com/F1F88/sm-ext-log4sp/wiki/CHI-%E2%80%90-3-%E5%AE%89%E8%A3%85%E6%8B%93%E5%B1%95) 章节正确安装了 log4sp 拓展，否则代码可能不生效。
 
 
-## 一、快速入门
+## 快速入门
 
 首先通过一个简单的 **Hello Log4sp** 案例来快速入门。
 
@@ -84,7 +84,7 @@ Action CommandHello(int client, int args)
 
 
 
-## 二、实战代码
+## 实战代码
 
 - sm-ext-log4sp
 
