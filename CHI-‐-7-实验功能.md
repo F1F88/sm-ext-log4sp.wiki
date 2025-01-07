@@ -1,46 +1,8 @@
-
-## 多输出源
-
-每个 logger 都可以关联多个 sink，在记录日志时、修改日志模板时，logger 会遍历自己拥有的所有 sink  进行操作。
-
-例如，这将创建一个拥有 [ClientChatSink](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/sinks/client_chat_sink.inc)、[ServerConsoleSink](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/sinks/server_console_sink.inc)、[DailyFileSink](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/sinks/daily_file_sink.inc) 三个 sink 的 logger，这个 logger 在记录日志操作时，会把同一份消息分别发送到玩家聊天框，服务器控制台，以及日志文件：
-
-```sourcepawn
-Logger CreateMultiSinkLogger()
-{
-    char file[PLATFORM_MAX_PATH];
-    BuildPath(Path_SM, file, sizeof(file), "logs/log4sp-multi-sink.log");
-
-    Sink sinks[3];
-    sinks[0] = new DailyFileSink(file);
-    sinks[1] = new ServerConsoleSink();
-    sinks[2] = new ClientChatSink();
-
-    Logger logger = new Logger("multi-sink-logger", sinks, 3);
-
-    delete sinks[0];
-    delete sinks[1];
-    delete sinks[2];
-
-    return logger;
-}
-```
-
-> 示例中 "delete sink" 代码不会造成空指针异常，这只会删除 sink handle 与底层 sink 对象的引用关系。底层 sink 对象只有在清空所有引用关系后，才会真正从内存中删除。
->
->  "new Sink" 后，底层 sink 对象增加了与 sink handle 的引用关系，此时引用数为 1；
->
-> "new Logger" 后，底层 sink 对象增加了与 logger 的引用关系，此时引用数为 2；
->
-> "delete sink" 后，底层 sink 对象减少了与 sink handle 的引用关系，此时引用数为 1；
->
-> "delete logger" 后，底层 sink 对象减少了与 logger 的引用关系，此时引用数为 0，底层 sink 对象将从内存中释放。
->
->  
->
-> 如果没有 "delete sink"，在 "delete logger" 后，由于底层 sink 对象还有一个与 sink handle 的引用关系，所以底层 sink 对象不会被释放。
->
-> 如果确定之后不再需要直接使用 sink handle，推荐直接使用 "delete sink" 释放 handle。
+> [!CAUTION]
+> 
+> 由于 spdlog 2.x 版本相对 1.x 有较大变更，以下功能还处于实验阶段，出于兼容性考虑，非必要不建议使用这些功能。
+> 
+> 等到 spdlog 2.x 正式发布后，这些功能可能会推倒重写。
 
 
 
@@ -48,9 +10,7 @@ Logger CreateMultiSinkLogger()
 
 同步记录器（Sync Logger）将记录日志任务直接发送给 sink 处理，而异步记录器（Async Logger）则发送到后台线程。
 
-相较于同步方案，异步 logger 将日志消息发送到后台线程后，其任务便完成了，主程序可以继续执行其他工作，而同步 logger 需要等待所有的 sink 都输出完毕后才能继续执行主线程上的其他工作。
-
-当 logger 拥有的 sink 数量较多，或者 sink 输出日志的操作耗时较高，可以考虑使用异步 logger 来降低主线程等待的时间。
+相较于同步方案，异步 logger 将日志消息发送到后台线程后，其任务便完成了，主程序可以继续执行其他工作，而同步 logger 需要等待所有的 sink 都输出完毕后才能继续执行主线程上的其他工作。当 sink 输出日志耗时较长，或 logger 拥有的 sink 个数较多时，可以考虑使用异步 logger 来降低主线程等待的时间。
 
 **默认行为**
 
@@ -71,7 +31,13 @@ Logger CreateAsyncLogger()
     return logger;
 }
 ```
+> [!NOTE]
+> 
+> 在基准测试中，logger 只有单个 sink，且 sink 每次输出的日志消息不长，所以异步 logger 并没有显著提高运行效率，甚至比同步 logger 耗时更长。
 
+> [!CAUTION]
+> 
+> 在 spdlog 2.x 中，异步 logger 被移除了，取而代之的是异步 sink
 
 
 ## 后台线程
@@ -88,7 +54,7 @@ Logger CreateAsyncLogger()
 
 例如，这将在拓展加载时，创建 4 个后台工作线程和一个大小为 32768 的任务队列：
 
-```json
+```cfg
 "Core"
 {
     /**
@@ -103,9 +69,13 @@ Logger CreateAsyncLogger()
 }
 ```
 
-注意：只有一个后台工作线程时，日志消息能够按照队列里任务的顺序输出；而有多个后台工作线程时，输出的日志消息可能会乱序。如果要保持消息顺序，请只创建一个后台工作线程。
-
-注意：多个后台工作线程不一定能够提高运行效率，也可能会增加线程获取锁失败出现的概率。
+> [!TIP]
+> 
+> 只有一个后台工作线程时，日志消息会根据队列任务顺序输出；
+> 而有多个后台工作线程时，日志消息可能会乱序输出；
+> 若需要保持日志输出顺序，请只创建一个后台工作线程。
+> 
+> 更多的后台工作线程不一定能够提高运行效率，也可能会增加线程获取锁失败出现的概率，反而拖慢了运行效率。
 
 
 
@@ -240,3 +210,8 @@ public void OnMapEnd()
     logger.DumpBacktrace();
 }
 ```
+> [!CAUTION]
+> 
+> 在 spdlog 2.x 中，日志回溯功能被移除了
+> 
+> 届时会考虑新增 sink 类型以继续支持此功能。
