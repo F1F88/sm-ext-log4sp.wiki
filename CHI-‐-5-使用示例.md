@@ -104,18 +104,12 @@ Action CommandHello(int client, int args)
 
 - sm-ext-log4sp
 
-  - example1：https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/log4sp-example1.sp
-
-  - example2：https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/log4sp-example2.sp
-
-  - test case1：https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/log4sp-test.sp
-
-  - test case2：https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/log4sp-test2.sp
-
-  - benchmark：https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/benchmark-log4sp-ext.sp
+    - https://github.com/F1F88/sm-ext-log4sp/tree/main/sourcemod/scripting/testsuite
 
 - Library NMRiH Player
+
   - nmrih_player：https://github.com/F1F88/sm-nmrih-player
 
 - Library NMRiH Game Rules
+
   - nmrih_gamerules: https://github.com/F1F88/sm-nmrih-gamerules
