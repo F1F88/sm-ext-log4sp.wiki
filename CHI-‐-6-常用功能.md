@@ -33,19 +33,20 @@ sink.SetLevel(LogLevel_Debug);      // 只输出 debug 及以上的日志消息
 
 |                                                              | Logger.Log |                         Logger.LogEx                         |                       Logger.LogAmxTpl                       |
 | :----------------------------------------------------------: | :--------: | :----------------------------------------------------------: | :----------------------------------------------------------: |
-|                         **运行效率**                         |    最高    |                             较高                             |                             较高                             |
-|                        **最多字符数**                        |   无限制   |                            无限制                            |                             2048                             |
-|                      **日志参数格式化**                      |   不支持   |                             支持                             |                             支持                             |
-|                      **参数格式化用法**                      |     -      | 与 [Format](https://wiki.alliedmods.net/Format_Class_Functions_(SourceMod_Scripting)) 文档一致 | 与 [Format](https://wiki.alliedmods.net/Format_Class_Functions_(SourceMod_Scripting)) 文档一致 |
-|                      **参数格式化原理**                      |     -      | [重新实现](https://github.com/F1F88/sm-ext-log4sp/blob/main/src/log4sp/utils.h#L42) SM 的 Format 接口 |                  直接使用 SM 的 Format 接口                  |
-|                      **参数格式化错误**                      |     -      |          触发错误处理器<br>继续执行 SourcePawn 代码          |           抛出错误信息<br>中断执行 SourcePawn 代码           |
-| **参数格式化[BUG](https://github.com/alliedmodders/sourcemod/issues/2221)** |     -      |                            已修复                            |                           暂未修复                           |
+|                         **运行效率**                         |    最快    |                             较快                             |                             较快                             |
+|                       **最大字符限制**                       |   无限制   |                            无限制                            |                             2048                             |
+|                        **参数格式化**                        |     ×      |                             支持                             |                             支持                             |
+|                        **格式化用法**                        |     ×      | 与 [Format](https://wiki.alliedmods.net/Format_Class_Functions_(SourceMod_Scripting)) 文档一致 | 与 [Format](https://wiki.alliedmods.net/Format_Class_Functions_(SourceMod_Scripting)) 文档一致 |
+|                        **通配符 %s**                         |     ×      |                  支持左对齐、右对齐（默认）                  |                          总是左对齐                          |
+|                        **通配符 %t**                         |     ×      |                              ×                               |                              ×                               |
+|                      **参数格式化原理**                      |     -      | [重写](https://github.com/F1F88/sm-ext-log4sp/blob/main/src/log4sp/utils.h#L42) Format 接口 |                  直接调用 SM 的 Format 接口                  |
+|                      **参数格式化错误**                      |     -      |          调用错误处理器<br>继续执行 SourcePawn 代码          |           记录错误信息<br>中断执行 SourcePawn 代码           |
+| **参数格式化[BUG](https://github.com/alliedmodders/sourcemod/issues/2221)** |     -      |                            已修复                            |                      修复于 1.13.0.7198                      |
 
 > [!NOTE]
 >
-> 所有记录日志操作 （包括 Client Sink） 都是非 **"player directed"** 的，不支持通配符 **`%t`** 翻译。
+> 所有记录日志操作 （包括 Client Sink） 都是非 **"player directed"** 的，因此不支持通配符 **`%t`**。
 >
-> 这是因为 Logger 层格式化日志参数时无法获取输出目标，而 Sink 层输出日志时参数已被格式化，无法二次修改。
 
 
 
@@ -234,7 +235,7 @@ void LogToSM(const char[] msg, const char[] name, const char[] file, int line, c
 
 ## 全局 logger
 
-拓展在加载初始化时，会创建一个名为 **`"log4sp"`** 的全局 logger，拓展内部没有任何功能会使用这个 logger，你可以随意使用它。
+拓展在加载初始化时，会创建一个名为 **`"log4sp"`** 的全局 logger，拓展内部没有任何功能会使用这个 logger，你可以随意使用它。
 
 **默认行为**
 
@@ -251,7 +252,7 @@ void ModifyGlobalLogger()
     char path[PLATFORM_MAX_PATH];
     BuildPath(Path_SM, path, sizeof(path), "logs/log4sp-global-logger.log");
 
-    BaseFileSink sink = new BaseFileSink(path);
+    BasicFileSink sink = new BasicFileSink(path);
 
     Logger logger = Logger.Get(LOG4SP_GLOBAL_LOGGER_NAME);
     logger.AddSink(sink);
@@ -266,7 +267,7 @@ void ModifyGlobalLogger()
 
 除了编写 SourcePawn 代码，控制台指令 **``"sm log4sp"``** 也能够简单使用或修改 logger。
 
-例如，下面这行指令把所有 logger 的日志级别设为 `trace`：
+例如，下面这行指令将所有 logger 的日志级别设为 `trace`：
 
 ```shell
 sm log4sp apply_all set_lvl trace
@@ -290,6 +291,7 @@ Usage: sm log4sp <function_name> [arguments]
     flush            - Manual flush a logger contents.
     get_flush_lvl    - Gets the minimum log level that will trigger automatic flush.
     set_flush_lvl    - Sets the minimum log level that will trigger automatic flush.
+    version          - Display version information
 ```
 
 </details>
