@@ -1,19 +1,19 @@
 ## Linux
 
+以 Ubuntu 24.04 为例
+
 1. 创建一个目录存放项目文件和依赖资源
 
     ```shell
     mkdir -p alliedmodders & cd alliedmodders
     ```
 
-2. 下载并安装 AMBuild （用于编译）
+2. 下载并安装 AMBuild
 
     ```shell
     git clone https://github.com/alliedmodders/ambuild
     pip install ./ambuild 
     ```
-    
-    > 章节 <1 常见问题> 中有此错误的解决方案： "error: externally-managed-environment"
 
 3. 下载 sourcemod 和本项目
 
@@ -32,9 +32,9 @@
 
 ## Windows Build
 
-1. [下载](https://visualstudio.microsoft.com/downloads/) Visual Studio
+1. 下载 [Visual Studio](https://visualstudio.microsoft.com/downloads/) 
 
-2. 运行 `Visual Studio` 安装程序，并在 `单个组件分页` 勾选 
+2. 运行 `Visual Studio` 安装程序，并在 **单个组件分页** 勾选以下选项 
 
     - MSVC v143 - VS 2022 C++ build tools
     - Windows 10 SDK
@@ -44,7 +44,7 @@
 
     TODO
 
-4. 下载并安装 AMBuild （用于编译）
+4. 下载并安装 AMBuild
 
     ```powershell
     git clone https://github.com/alliedmodders/ambuild
