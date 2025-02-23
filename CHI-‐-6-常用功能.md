@@ -1,4 +1,3 @@
-
 ## 日志过滤
 
 在 log4sp 拓展中定义了 7 种不同的日志级别，从低往高依次为：**`trace`**、**`debug`**、**`info`**、**`warn`**、**`error`**、**`fatal`**、**`off`**。
@@ -11,13 +10,13 @@
 
 默认情况下，logger 的日志级别为 **`info`** （即仅记录 info 以及更高级别的日志消息），而 sink 的日志级别为 **`trace`** （即任意级别的日志消息都会输出）
 
-可以使用 [**Logger.SetLevel**](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L136) 修改 logger 的日志级别。
+可以使用 [**Logger::SetLevel**](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L136) 修改 logger 的日志级别。
 
 ```sourcepawn
 logger.SetLevel(LogLevel_Warn);     // 只记录 warn 及以上的日志消息
 ```
 
-也可以使用 [**Sink.SetLevel**](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/sinks/sink.inc#L29) 修改 sink 的日志级别。
+也可以使用 [**Sink::SetLevel**](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/sinks/sink.inc#L29) 修改 sink 的日志级别。
 
 ```sourcepawn
 sink.SetLevel(LogLevel_Debug);      // 只输出 debug 及以上的日志消息
@@ -27,7 +26,7 @@ sink.SetLevel(LogLevel_Debug);      // 只输出 debug 及以上的日志消息
 
 ## 参数格式化
 
-以 [**Logger.Log**](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L163) 为例，每种记录日志方法都有三个重载函数。（SourcePawn 不支持重载，所以通过不同的函数名实现）
+以 [**Logger::Log**](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L163) 为例，每种记录日志方法都有三个重载函数。（SourcePawn 不支持重载，所以通过不同的函数名实现）
 
 与日志过滤不同，日志参数的格式化操作只发生在 Logger 层，当 logger 校验日志级别通过后，会将日志参数格式化处理，并将日志消息发送到 Sink 层进行下一步处理。
 
@@ -36,12 +35,13 @@ sink.SetLevel(LogLevel_Debug);      // 只输出 debug 及以上的日志消息
 |                         **运行效率**                         |    最快    |                             较快                             |                             较快                             |
 |                       **最大字符限制**                       |   无限制   |                            无限制                            |                             2048                             |
 |                        **参数格式化**                        |     ×      |                             支持                             |                             支持                             |
+|                        **格式化原理**                        |     ×      | 内部重写的 [Format](https://github.com/F1F88/sm-ext-log4sp/blob/main/src/log4sp/utils.h#L42) |                    直接调用 SM 的 Format                     |
 |                        **格式化用法**                        |     ×      | 与 [Format](https://wiki.alliedmods.net/Format_Class_Functions_(SourceMod_Scripting)) 文档一致 | 与 [Format](https://wiki.alliedmods.net/Format_Class_Functions_(SourceMod_Scripting)) 文档一致 |
-|                        **通配符 %s**                         |     ×      |                  支持左对齐、右对齐（默认）                  |                          总是左对齐                          |
-|                        **通配符 %t**                         |     ×      |                              ×                               |                              ×                               |
-|                      **参数格式化原理**                      |     -      | [重写](https://github.com/F1F88/sm-ext-log4sp/blob/main/src/log4sp/utils.h#L42) Format 接口 |                  直接调用 SM 的 Format 接口                  |
-|                      **参数格式化错误**                      |     -      |          调用错误处理器<br>继续执行 SourcePawn 代码          |           记录错误信息<br>中断执行 SourcePawn 代码           |
-| **参数格式化[BUG](https://github.com/alliedmodders/sourcemod/issues/2221)** |     -      |                            已修复                            |                      修复于 1.13.0.7198                      |
+| **格式化溢出[BUG](https://github.com/alliedmodders/sourcemod/issues/2221)** |     ×      |                            已修复                            | 修复于 [1.13.0.7198](https://github.com/alliedmodders/sourcemod/pull/2255) |
+|                      **格式化符号BUG**                       |     ×      |                            已修复                            | **"%0[width]d"** 的 '-' 号<br/>添加在填充符 '0' 之后<br/>"-1" --> "000-1" |
+|                      **格式化错误处理**                      |     ×      |          调用错误处理器<br>继续执行 SourcePawn 代码          |           记录错误信息<br>中断执行 SourcePawn 代码           |
+|                        **通配符 %s**                         |     ×      |                    默认右对齐、支持左对齐                    |                   默认左对齐、不支持右对齐                   |
+|                        **通配符 %t**                         |     ×      |                              ×                               |                              √                               |
 
 > [!NOTE]
 >
@@ -68,22 +68,22 @@ sink.SetLevel(LogLevel_Debug);      // 只输出 debug 及以上的日志消息
 [2024-08-01 12:34:56:789] [log4sp] [info] [example.sp:123] message
 ```
 
-可以使用 [**Logger.SetPattern**](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L153) 修改 logger 拥有的全部 sink 的日志模板。
+可以使用 [**Logger.SetPattern**](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L155) 修改 logger 拥有的全部 sink 的日志模板。
 
 ```sourcepawn
 logger.SetPattern("[%Y-%m-%d %H:%M:%S.%e] [%n] [%l] %v");   // 不记录源代码位置
 ```
 
-也可以使用 [**Sink.SetPattern**](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L39) 修改单个 sink 的日志模板。
+也可以使用 [**Sink.SetPattern**](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/sinks/sink.inc#L39) 修改单个 sink 的日志模板。
 
 ```sourcepawn
 logger.SetPattern("[%Y-%m-%d %H:%M:%S.%e] [%l] %v")         // 不记录源代码位置和 logger 的名称
 ```
 > [!NOTE]
-> 
+>
 > 完整的日志模板通配符请参考：[**《spdlog wiki》**](https://github.com/gabime/spdlog/wiki/3.-Custom-formatting#pattern-flags) 
-> 
-> 其中源代码位置相关的通配符（`%@`、`%s`、`%g`、`%#`、`%!`）只在使用 [**Logger.LogSrc**](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L173) 和 [**Logger.LogLoc**](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L186) 函数时有效。
+>
+> 其中源代码位置相关的通配符（`%@`、`%s`、`%g`、`%#`、`%!`）只在使用 [**Logger::LogSrc**](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L173) 和 [**Logger::LogLoc**](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L186) 函数时有效。
 
 
 
@@ -100,13 +100,13 @@ logger.SetPattern("[%Y-%m-%d %H:%M:%S.%e] [%l] %v")         // 不记录源代�
 <details>
 <summary> <b>1. 手动刷新</b> </summary>
 
-通过 [**Sink.Flush**](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/sinks/sink.inc#L61) 刷新单个 sink 的日志消息。
+通过 [**Sink::Flush**](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/sinks/sink.inc#L87) 刷新单个 sink 的日志消息。
 
 ```sourcepawn
 sink.Flush();   // 刷新单个 sink
 ```
 
-通过 [**Logger.Flush**](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L244) 刷新 logger 拥有的全部 sink。
+通过 [**Logger::Flush**](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L244) 刷新 logger 拥有的全部 sink。
 
 ```sourcepawn
 logger.Flush(); // 刷新 logger 的全部 sink
@@ -118,7 +118,7 @@ logger.Flush(); // 刷新 logger 的全部 sink
 
 <summary> <b>2. 基于时间自动刷新</b> </summary>
 
-通过 `v1.6.0` 版本新增的静态函数 [**Logger.ApplyAll**](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L106) 配合 [**Timer**](https://wiki.alliedmods.net/Timers_(SourceMod_Scripting)) 实现定期自动刷新：
+通过 `v1.6.0` 版本新增的静态函数 [**Logger::ApplyAll**](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L106) 配合 [**Timer**](https://wiki.alliedmods.net/Timers_(SourceMod_Scripting)) 实现定期自动刷新：
 
 ```sourcepawn
 // 每 5 秒刷新所有 logger
@@ -146,7 +146,7 @@ void Timer_FlushAllLogger(Logger logger)
 
 <summary> <b>3. 基于日志级别自动刷新</b> </summary>
 
-通过 [**Logger.FlushOn**](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L258) 设置触发自动刷新的最低日志级别。
+通过 [**Logger::FlushOn**](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L258) 设置触发自动刷新的最低日志级别。
 
 ```sourcepawn
 logger->FlushOn(LogLevel_Error);    // 当记录的日志消息级别为 `error` 或更高时触发自动刷新
@@ -189,11 +189,11 @@ Logger CreateMultiSinkLogger()
 > [!TIP]
 >
 > 上述代码中的 "delete sink" 不会造成 "空指针" 异常，这只是删除了底层 sink 与 sink handle 的引用关系，只有在底层 sink 引用关系数归 0 后，才会从内存中删除。
-> 
+>
 > <details>
-> 
+>
 > <summary> 引用数分析 </summary>
-> 
+>
 > > "new Sink" 后，底层 sink 对象新增与 sink handle 的引用关系，此时引用数为 1；
 > >
 > > "new Logger" 后，底层 sink 对象新增与 logger 的引用关系，此时引用数为 2；
@@ -201,7 +201,7 @@ Logger CreateMultiSinkLogger()
 > > "delete sink" 后，底层 sink 对象删除与 sink handle 的引用关系，此时引用数为 1；
 > >
 > > "delete logger" 后，底层 sink 对象删除与 logger 的引用关系，此时引用数为 0，底层 sink 对象从内存中删除。
-> 
+>
 > </details>
 
 
@@ -216,7 +216,7 @@ Logger CreateMultiSinkLogger()
 
 默认情况下，logger 的错误处理器使用 SourceMod 提供的日志接口记录将异常信息记录到错误日志文件里。
 
-可以使用 [**Logger.SetErrorHandler**](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L292) 修改单个 logger 错误处理器的处理策略。
+可以使用 [**Logger::SetErrorHandler**](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L292) 修改单个 logger 错误处理器的处理策略。
 
 ```sourcepawn
 // 将异常信息记录到普通 SourceMod 日志文件而不是错误日志文件
@@ -243,7 +243,7 @@ void LogToSM(const char[] msg, const char[] name, const char[] file, int line, c
 
 即日志级别  `Info`，日志模板 `[%Y-%m-%d %H:%M:%S.%e] [%n] [%l] [%s:%#] %v`，刷新级别 `Off`，错误处理器行为 `使用全局 logger 记录异常信息`。
 
-可以使用 [**Logger.Get**](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L70) 获取全局 logger 并使用或修改其属性。
+可以使用 [**Logger::Get**](https://github.com/F1F88/sm-ext-log4sp/blob/main/sourcemod/scripting/include/log4sp/logger.inc#L97) 获取全局 logger 并使用或修改其属性。
 
 ```sourcepawn
 // 添加一个文件输出源到全局 logger
@@ -331,37 +331,36 @@ void GetLoggerA()
 
 
 > [!WARNING]
-> 
+>
 > 注意！使用其他插件创建的 logger 时需特别关注 logger 的生命周期。
 >
 > 例如：上述案例中，**`B`** 使用 **`delete logger`** 释放后，插件 **`A`** 可能会出现 `"Invalid handle"` 问题。
-> 
+>
 > 解决方案请参考：[Cloning Handles](https://wiki.alliedmods.net/Handles_(SourceMod_Scripting)#Cloning_Handles) 
-> 
+>
 
 > [!TIP]
-> 
+>
 > 全局 logger 只随 log4sp 的加载而创建，只随 log4sp 的卸载释放，何插件都无法释放全局 logger！
 >
 > <details>
-> 
+>
 > <summary> 代码示例 </summary>
-> 
+>
 > ```sourcepawn
 > // 获取全局 logger 并使用
 > void GlobalLoggerAccess()
 > {
->    // 可以被任意插件读取
->    Logger logger = Logger.Get(LOG4SP_GLOBAL_LOGGER_NAME);
+> // 可以被任意插件读取
+> Logger logger = Logger.Get(LOG4SP_GLOBAL_LOGGER_NAME);
 > 
->    // 可以被任意插件使用
->    logger.Info("Hello Log4sp!");
+> // 可以被任意插件使用
+> logger.Info("Hello Log4sp!");
 > 
->    // 任何插件都无法释放全局 logger
->    // 下面这行代码没有任何效果，不会导致 "Invalid Handle" 问题
->    delete logger;
+> // 任何插件都无法释放全局 logger
+> // 下面这行代码没有任何效果，不会导致 "Invalid Handle" 问题
+> delete logger;
 > }
 > ```
-> 
+>
 > </details>
-
